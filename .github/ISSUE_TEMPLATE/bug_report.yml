@@ -1,0 +1,37 @@
+name: 问题反馈
+description: 报告汇率、订单计算、工作台或智能体接入异常
+title: "[问题] "
+body:
+  - type: markdown
+    attributes:
+      value: 请仅使用模拟数据。不要附上真实订单、回单、完整配置或工作台启动网址。安全问题请按仓库 SECURITY.md 私下反馈。
+  - type: input
+    id: environment
+    attributes:
+      label: 运行环境
+      description: 请填写汇盾版本、操作系统、Node.js 版本及所用客户端。
+      placeholder: 汇盾 1.0.0，Windows，Node.js 24，WorkBuddy
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 如何复现
+      description: 请列出操作步骤、工具名和最小输入。涉及行情时，请注明数据日期及是否为离线快照。
+      placeholder: 使用 examples/order.json 调用 fx_analyze_order，检查返回的 requiredHedge。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果
+      description: 若为金额偏差，请说明币种、单位和计算方法。
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+      description: 贴出有差异的字段或已脱敏的错误提示即可。
+    validations:
+      required: true

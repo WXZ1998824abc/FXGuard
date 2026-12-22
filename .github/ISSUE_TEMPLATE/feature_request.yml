@@ -1,0 +1,27 @@
+name: 功能建议
+description: 提出外汇工作台、风险测算或 MCP 工具的改进需求
+title: "[建议] "
+body:
+  - type: markdown
+    attributes:
+      value: 请用虚构的业务数据举例，避免提交客户、合同或银行账户信息。
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 遇到的业务问题
+      description: 你通过哪个入口完成什么任务？目前在哪一步遇到困难？
+      placeholder: 客户分两次支付同一笔订单，我需要逐笔核对每期实际到账与预算的差额。
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 希望得到的结果
+      description: 请描述一组模拟输入及可验证的输出，注明币种、日期和单位。
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: 使用限制或现有做法
+      description: 可补充客户端、离线使用、数据共享或表格格式方面的要求。

@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>汇盾 FXGuard · 出口企业外汇工作台</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css">
+</head><body>
+<header><div class="bar"><div class="brand"><img src="icon.svg" width="30" alt="">汇盾 <small>FXGuard</small></div>
+<nav id="nav"><button data-page="home">风险概览</button><button data-page="ledger">订单台账</button><button data-page="calc">套保测算</button><button data-page="settle">结汇复盘</button></nav>
+<button id="mode" class="mode">查看示例</button></div></header>
+<main><div class="demo" hidden id="demo">示例模式使用模拟订单和交易价格。市场曲线来自 ECB，所有示例更改只在本页有效。</div>
+<div id="workspace" aria-live="polite"><p>正在读取本机台账…</p></div>
+<footer>欧洲央行日度参考价由汇盾交叉换算，原始数据可在 <a target="_blank" rel="noreferrer" href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html">ECB 官网</a> 免费获取。所有测算仅供规划，交易以银行确认为准。<span>FXGuard 1.0</span></footer></main>
+<dialog id="dialog"></dialog><div id="message" role="status" hidden></div><input id="file" type="file" accept=".xlsx,.csv" hidden>
+<script type="module" src="app.mjs"></script></body></html>

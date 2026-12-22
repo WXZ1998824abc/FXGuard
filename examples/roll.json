@@ -1,0 +1,11 @@
+{
+  "currency": "USD",
+  "contractAmount": 600000,
+  "contractRate": 6.7,
+  "received": 600000,
+  "payable": 200000,
+  "delayedAmount": 400000,
+  "delayDays": 30,
+  "nearRate": 6.6,
+  "farRate": 6.58
+}

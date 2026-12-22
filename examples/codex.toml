@@ -1,0 +1,3 @@
+[mcp_servers.fxguard]
+command = "node"
+args = ["/replace/with/absolute/path/FXGuard/fxguard.mjs","mcp"]

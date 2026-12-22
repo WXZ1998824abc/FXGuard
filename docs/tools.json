@@ -1,0 +1,760 @@
+[
+  {
+    "name": "fx_status",
+    "description": "检查汇盾外汇结算与套保工具版本和能力。无需参数，无网络请求。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "fx_rates",
+    "description": "获取 ECB 日度参考价、最近 1–90 日历史、波动率与自定阈值预警。非盘中价格，stale 为真时仅可作历史分析。",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "currencies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "外币三字代码，如 USD。计价币种固定为 CNY，不混用 CNH。"
+          },
+          "minItems": 1,
+          "maxItems": 40,
+          "uniqueItems": true,
+          "default": [
+            "USD",
+            "EUR",
+            "JPY",
+            "GBP",
+            "HKD"
+          ],
+          "description": "待查询的外币列表。仅返回欧洲央行在同一天公布的数据。"
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 90,
+          "default": 30,
+          "description": "截至最新参考日的日历天数。仅含公布日，不对休市日补值。"
+        },
+        "refresh": {
+          "type": "boolean",
+          "default": false,
+          "description": "强制访问欧洲央行更新。默认按日使用缓存。"
+        },
+        "offline": {
+          "type": "boolean",
+          "default": false,
+          "description": "只读本地历史快照，停用价格预警。与 refresh 互斥。"
+        },
+        "thresholds": {
+          "type": "array",
+          "maxItems": 40,
+          "description": "对最新日度参考价检查阈值。每个查询币种最多一条，至少指定一项阈值。",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "currency"
+            ],
+            "properties": {
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$",
+                "description": "外币三字代码，如 USD。计价币种固定为 CNY，不混用 CNH。"
+              },
+              "below": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "参考价不高于此值时提示，单位为每一外币折人民币元。"
+              },
+              "above": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "参考价不低于此值时提示。"
+              },
+              "movePct": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "较前一公布日的绝对涨跌幅达到此百分数时提示，1 表示 1%。"
+              }
+            }
+          }
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "fx_analyze_order",
+    "description": "测算单一主体同币种出口订单的自然对冲、保本线、压力目标所需锁汇额和不同情景利润。仅试算。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{3}$",
+          "description": "外币三字母代码，金额按该币种最小单位填写，如 USD 保留分、JPY 填整数。"
+        },
+        "receivable": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000000,
+          "description": "尚未结汇的应收或可用回款外币总额，不得重复计入。"
+        },
+        "payable": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000000,
+          "description": "同一主体同一币种、可用上述回款支付的同期采购款外币金额，默认 0。"
+        },
+        "costCny": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000000,
+          "description": "人民币成本总额，不能再含已抵扣的外币采购款与另填的费用。"
+        },
+        "targetProfitCny": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000000,
+          "description": "人民币目标利润，默认 0 即保本。"
+        },
+        "forwardRate": {
+          "type": "number",
+          "minimum": 1e-8,
+          "maximum": 10000,
+          "description": "同一交割日新增远期结汇的银行报价，单位为人民币元/1 外币，最多 8 位小数。"
+        },
+        "stressRate": {
+          "type": "number",
+          "minimum": 1e-8,
+          "maximum": 10000,
+          "description": "测算最低锁汇额使用的假设不利结汇价，单位为人民币元/1 外币，最多 8 位小数。"
+        },
+        "lockedAmount": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000000,
+          "description": "已匹配且尚未交割的远期结汇外币总额，默认 0。"
+        },
+        "lockedRate": {
+          "type": "number",
+          "minimum": 1e-8,
+          "maximum": 10000,
+          "description": "已锁部分的成交加权平均汇率，有存续远期时提供，单位为人民币元/1 外币，最多 8 位小数。"
+        },
+        "scenarios": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "type": "number",
+            "minimum": 1e-8,
+            "maximum": 10000,
+            "description": "假设到期即期结汇价，单位为人民币元/1 外币，最多 8 位小数。"
+          },
+          "description": "到期结汇价情景数组，如 [6.4,6.7,7]。"
+        },
+        "feesCny": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000000,
+          "description": "另计的总费用，人民币元，最多 2 位小数，默认 0。报价已包含的价差不能重复扣减。"
+        },
+        "budgetRate": {
+          "type": "number",
+          "minimum": 1e-8,
+          "maximum": 10000,
+          "description": "订单预算结汇汇率，单位为人民币元/1 外币，最多 8 位小数。"
+        }
+      },
+      "required": [
+        "currency",
+        "receivable",
+        "costCny"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "fx_plan_roll",
+    "description": "针对出口远期回款延迟，先核对交割缺口，再按近购远结掉期试算受影响金额、两端现金流和差额。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{3}$",
+          "description": "外币三字母代码，金额按该币种最小单位填写，如 USD 保留分、JPY 填整数。"
+        },
+        "contractAmount": {
+          "type": "number",
+          "minimum": 0.0001,
+          "maximum": 1000000000000,
+          "description": "原远期结汇待交割外币总额。"
+        },
+        "contractRate": {
+          "type": "number",
+          "minimum": 1e-8,
+          "maximum": 10000,
+          "description": "原合同远期结汇价，单位为人民币元/1 外币，最多 8 位小数。"
+        },
+        "received": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000000,
+          "description": "原交割日前已收到、可动用的该订单外币金额。"
+        },
+        "payable": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000000,
+          "description": "需优先支付的同币种外币款项，默认 0。"
+        },
+        "availableFx": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000000,
+          "description": "除本次收款外可调入的其他同币种外币余额，默认 0。"
+        },
+        "delayedAmount": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000000,
+          "description": "经核实会在新交割日收到的延期外币金额，不含已取消的部分。"
+        },
+        "delayDays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 36500,
+          "description": "延期天数，用于核对报价期限。按银行给出的近远端全价试算。"
+        },
+        "nearRate": {
+          "type": "number",
+          "minimum": 1e-8,
+          "maximum": 10000,
+          "description": "近端银行对客报价，单位为人民币元/1 外币，最多 8 位小数。"
+        },
+        "farRate": {
+          "type": "number",
+          "minimum": 1e-8,
+          "maximum": 10000,
+          "description": "远端银行对客报价，单位为人民币元/1 外币，最多 8 位小数。"
+        },
+        "feesCny": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000000,
+          "description": "另计的总费用，人民币元，最多 2 位小数，默认 0。报价已包含的价差不能重复扣减。"
+        }
+      },
+      "required": [
+        "currency",
+        "contractAmount",
+        "contractRate",
+        "received"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "fx_swap",
+    "description": "测算等额外币本金的人民币外汇掉期，按企业视角列示近端、远端和净现金流。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{3}$",
+          "description": "外币三字母代码，金额按该币种最小单位填写，如 USD 保留分、JPY 填整数。"
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "buy_sell",
+            "sell_buy"
+          ],
+          "description": "buy_sell 为近端购汇远端结汇，sell_buy 为近端结汇远端购汇。"
+        },
+        "amount": {
+          "type": "number",
+          "minimum": 0.0001,
+          "maximum": 1000000000000,
+          "description": "外币本金，填正数，按外币单位填写"
+        },
+        "nearRate": {
+          "type": "number",
+          "minimum": 1e-8,
+          "maximum": 10000,
+          "description": "近端银行对客报价，单位为人民币元/1 外币，最多 8 位小数。"
+        },
+        "farRate": {
+          "type": "number",
+          "minimum": 1e-8,
+          "maximum": 10000,
+          "description": "远端银行对客报价，单位为人民币元/1 外币，最多 8 位小数。"
+        },
+        "feesCny": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000000,
+          "description": "另计的总费用，人民币元，最多 2 位小数，默认 0。报价已包含的价差不能重复扣减。"
+        }
+      },
+      "required": [
+        "currency",
+        "direction",
+        "amount",
+        "nearRate",
+        "farRate"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "fx_put_option",
+    "description": "比较出口企业买入普通欧式外汇看跌期权与即期、远期结汇的到期现金流。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{3}$",
+          "description": "外币三字母代码，金额按该币种最小单位填写，如 USD 保留分、JPY 填整数。"
+        },
+        "amount": {
+          "type": "number",
+          "minimum": 0.0001,
+          "maximum": 1000000000000,
+          "description": "外币本金，填正数，按外币单位填写"
+        },
+        "strikeRate": {
+          "type": "number",
+          "minimum": 1e-8,
+          "maximum": 10000,
+          "description": "期权执行价，单位为人民币元/1 外币，最多 8 位小数。"
+        },
+        "premiumCny": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000000,
+          "description": "全部本金对应的期权费总额，人民币元，放弃行权仍计成本。"
+        },
+        "forwardRate": {
+          "type": "number",
+          "minimum": 1e-8,
+          "maximum": 10000,
+          "description": "同一交割日新增远期结汇的银行报价，单位为人民币元/1 外币，最多 8 位小数。"
+        },
+        "scenarios": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "type": "number",
+            "minimum": 1e-8,
+            "maximum": 10000,
+            "description": "假设到期即期结汇价，单位为人民币元/1 外币，最多 8 位小数。"
+          },
+          "description": "到期结汇价情景数组，如 [6.4,6.7,7]。"
+        },
+        "feesCny": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000000,
+          "description": "另计的总费用，人民币元，最多 2 位小数，默认 0。报价已包含的价差不能重复扣减。"
+        }
+      },
+      "required": [
+        "currency",
+        "amount",
+        "strikeRate",
+        "premiumCny",
+        "scenarios"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "fx_reconcile",
+    "description": "按实际结汇回单复盘综合汇率、相对预算的偏差、实际利润和目标达成情况。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{3}$",
+          "description": "外币三字母代码，金额按该币种最小单位填写，如 USD 保留分、JPY 填整数。"
+        },
+        "amount": {
+          "type": "number",
+          "minimum": 0.0001,
+          "maximum": 1000000000000,
+          "description": "同一批次已结汇的全部外币净本金，不含自然对冲的采购款或差额交割合约的名义本金。"
+        },
+        "grossCny": {
+          "type": "number",
+          "minimum": 0.0001,
+          "maximum": 1000000000000,
+          "description": "回单人民币毛到账合计，含即期及实物交割收入，不重复计入已抵扣的费用。"
+        },
+        "derivativeCny": {
+          "type": "number",
+          "minimum": -1000000000000,
+          "maximum": 1000000000000,
+          "description": "未含在毛到账中的独立衍生品差额损益，盈利为正、损失为负。实物交割已反映在毛到账的部分填 0。"
+        },
+        "costCny": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000000,
+          "description": "该批次的人民币成本，不含已自然对冲的采购款或另计费用。"
+        },
+        "feesCny": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000000,
+          "description": "另计的总费用，人民币元，最多 2 位小数，默认 0。报价已包含的价差不能重复扣减。"
+        },
+        "budgetRate": {
+          "type": "number",
+          "minimum": 1e-8,
+          "maximum": 10000,
+          "description": "预算结汇汇率，单位为人民币元/1 外币，最多 8 位小数。"
+        },
+        "targetProfitCny": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000000,
+          "description": "人民币目标利润，默认 0 即保本。"
+        }
+      },
+      "required": [
+        "currency",
+        "amount",
+        "grossCny",
+        "costCny",
+        "budgetRate"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "fx_portfolio",
+    "description": "按法人、币种、月份汇总出口分期台账，检查重复、超额锁汇、压力缺口与到期日。不读取文件。",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "orders": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N}_ .()/（）-]*$",
+                "description": "订单或分期唯一编号，如 A001-1"
+              },
+              "entity": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N}_ .()/（）-]*$",
+                "description": "法人或业务主体代号，建议脱敏"
+              },
+              "dueDate": {
+                "type": "string",
+                "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}$",
+                "description": "本期交割日 YYYY-MM-DD，分期回款请分行"
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{3}$",
+                "description": "外币三字母代码，金额按该币种最小单位填写，如 USD 保留分、JPY 填整数。"
+              },
+              "receivable": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000000000,
+                "description": "尚未结汇的应收或可用回款外币总额，不得重复计入。"
+              },
+              "payable": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000000000,
+                "description": "同一主体同一币种、可用上述回款支付的同期采购款外币金额，默认 0。"
+              },
+              "costCny": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000000000,
+                "description": "人民币成本总额，不能再含已抵扣的外币采购款与另填的费用。"
+              },
+              "targetProfitCny": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000000000,
+                "description": "人民币目标利润，默认 0 即保本。"
+              },
+              "forwardRate": {
+                "type": "number",
+                "minimum": 1e-8,
+                "maximum": 10000,
+                "description": "同一交割日新增远期结汇的银行报价，单位为人民币元/1 外币，最多 8 位小数。"
+              },
+              "stressRate": {
+                "type": "number",
+                "minimum": 1e-8,
+                "maximum": 10000,
+                "description": "测算最低锁汇额使用的假设不利结汇价，单位为人民币元/1 外币，最多 8 位小数。"
+              },
+              "lockedAmount": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000000000,
+                "description": "已匹配且尚未交割的远期结汇外币总额，默认 0。"
+              },
+              "lockedRate": {
+                "type": "number",
+                "minimum": 1e-8,
+                "maximum": 10000,
+                "description": "已锁部分的成交加权平均汇率，有存续远期时提供，单位为人民币元/1 外币，最多 8 位小数。"
+              },
+              "feesCny": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000000000,
+                "description": "另计的总费用，人民币元，最多 2 位小数，默认 0。报价已包含的价差不能重复扣减。"
+              },
+              "budgetRate": {
+                "type": "number",
+                "minimum": 1e-8,
+                "maximum": 10000,
+                "description": "订单预算结汇汇率，单位为人民币元/1 外币，最多 8 位小数。"
+              }
+            },
+            "required": [
+              "id",
+              "entity",
+              "dueDate",
+              "currency",
+              "receivable",
+              "costCny"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 500,
+          "description": "每项是一笔未结清的出口订单或分期。只抵扣该行交割日可用的同币种支出。"
+        },
+        "asOf": {
+          "type": "string",
+          "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}$",
+          "description": "用于到期提醒，默认北京时间今天"
+        },
+        "warnDays": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 365,
+          "description": "到期提前提醒天数，默认 7 天"
+        }
+      },
+      "required": [
+        "orders"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "fx_monitor",
+    "description": "检查订单利润及到期风险。传入 orders 或在用户明确要求检查已授权的本机台账时传 useSaved:true。只向 ECB 请求公共日表。",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "orders": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N}_ .()/（）-]*$",
+                "description": "订单或分期唯一编号，如 A001-1"
+              },
+              "entity": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N}_ .()/（）-]*$",
+                "description": "法人或业务主体代号，建议脱敏"
+              },
+              "dueDate": {
+                "type": "string",
+                "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}$",
+                "description": "本期交割日 YYYY-MM-DD，分期回款请分行"
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{3}$",
+                "description": "外币三字母代码，金额按该币种最小单位填写，如 USD 保留分、JPY 填整数。"
+              },
+              "receivable": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000000000,
+                "description": "尚未结汇的应收或可用回款外币总额，不得重复计入。"
+              },
+              "payable": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000000000,
+                "description": "同一主体同一币种、可用上述回款支付的同期采购款外币金额，默认 0。"
+              },
+              "costCny": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000000000,
+                "description": "人民币成本总额，不能再含已抵扣的外币采购款与另填的费用。"
+              },
+              "targetProfitCny": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000000000,
+                "description": "人民币目标利润，默认 0 即保本。"
+              },
+              "forwardRate": {
+                "type": "number",
+                "minimum": 1e-8,
+                "maximum": 10000,
+                "description": "同一交割日新增远期结汇的银行报价，单位为人民币元/1 外币，最多 8 位小数。"
+              },
+              "stressRate": {
+                "type": "number",
+                "minimum": 1e-8,
+                "maximum": 10000,
+                "description": "测算最低锁汇额使用的假设不利结汇价，单位为人民币元/1 外币，最多 8 位小数。"
+              },
+              "lockedAmount": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000000000,
+                "description": "已匹配且尚未交割的远期结汇外币总额，默认 0。"
+              },
+              "lockedRate": {
+                "type": "number",
+                "minimum": 1e-8,
+                "maximum": 10000,
+                "description": "已锁部分的成交加权平均汇率，有存续远期时提供，单位为人民币元/1 外币，最多 8 位小数。"
+              },
+              "feesCny": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000000000,
+                "description": "另计的总费用，人民币元，最多 2 位小数，默认 0。报价已包含的价差不能重复扣减。"
+              },
+              "budgetRate": {
+                "type": "number",
+                "minimum": 1e-8,
+                "maximum": 10000,
+                "description": "订单预算结汇汇率，单位为人民币元/1 外币，最多 8 位小数。"
+              }
+            },
+            "required": [
+              "id",
+              "entity",
+              "dueDate",
+              "currency",
+              "receivable",
+              "costCny"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 500,
+          "description": "每项是一笔未结清的出口订单或分期。只抵扣该行交割日可用的同币种支出。"
+        },
+        "useSaved": {
+          "type": "boolean",
+          "description": "显式指定 true 查看用户在本地工作台授权共享的在册订单，与 orders 互斥。"
+        },
+        "warnDays": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 365,
+          "description": "到期提前提醒天数，默认 7 天"
+        },
+        "offline": {
+          "type": "boolean",
+          "description": "仅使用历史快照，不发价格预警。"
+        },
+        "refresh": {
+          "type": "boolean",
+          "description": "向欧洲央行重新请求日度数据。"
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  }
+]

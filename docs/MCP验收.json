@@ -1,0 +1,54 @@
+{
+  "ok": true,
+  "method": "registered-command + MCP SDK stdio",
+  "results": [
+    {
+      "client": "codex",
+      "ok": true,
+      "version": "1.0.0",
+      "tools": 9,
+      "calls": 4,
+      "netUsd": 800000,
+      "hedgeUsd": 600000,
+      "shortfallUsd": 200000,
+      "adjustmentCny": -4000,
+      "offlineDate": "2026-12-21"
+    },
+    {
+      "client": "workbuddy",
+      "ok": true,
+      "version": "1.0.0",
+      "tools": 9,
+      "calls": 4,
+      "netUsd": 800000,
+      "hedgeUsd": 600000,
+      "shortfallUsd": 200000,
+      "adjustmentCny": -4000,
+      "offlineDate": "2026-12-21"
+    },
+    {
+      "client": "desktop",
+      "ok": true,
+      "version": "1.0.0",
+      "tools": 9,
+      "calls": 4,
+      "netUsd": 800000,
+      "hedgeUsd": 600000,
+      "shortfallUsd": 200000,
+      "adjustmentCny": -4000,
+      "offlineDate": "2026-12-21"
+    },
+    {
+      "client": "web",
+      "ok": true,
+      "version": "1.0.0",
+      "tools": 9,
+      "calls": 4,
+      "netUsd": 800000,
+      "hedgeUsd": 600000,
+      "shortfallUsd": 200000,
+      "adjustmentCny": -4000,
+      "offlineDate": "2026-12-21"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+name: FXGuard tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            node: 22
+          - os: windows-latest
+            node: 24
+    name: Offline tests / ${{ matrix.os }} / Node ${{ matrix.node }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - name: Test bundled runtime, CLI, web API and MCP
+        run: npm test
+      - name: Check agent tool catalog
+        run: node --input-type=module -e "import {catalog} from './src/tools.mjs'; import {readFileSync} from 'node:fs'; import assert from 'node:assert/strict'; assert.deepEqual(catalog, JSON.parse(readFileSync('docs/tools.json','utf8')))"

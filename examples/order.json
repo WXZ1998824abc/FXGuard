@@ -1,0 +1,14 @@
+{
+  "currency": "USD",
+  "receivable": 1000000,
+  "payable": 200000,
+  "costCny": 5200000,
+  "targetProfitCny": 100000,
+  "forwardRate": 6.7,
+  "stressRate": 6.4,
+  "scenarios": [
+    6.4,
+    6.7,
+    7
+  ]
+}

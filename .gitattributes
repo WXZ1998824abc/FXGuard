@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.xlsx binary
+*.png binary
+vendor/*.mjs linguist-vendored
+web/zip.mjs linguist-vendored
+docs/tools.json linguist-generated
+data/ecb-reference.json linguist-generated

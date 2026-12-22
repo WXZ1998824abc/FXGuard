@@ -1,0 +1,30 @@
+{
+  "name": "fxguard-local",
+  "version": "1.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WXZ1998824abc/FXGuard.git"
+  },
+  "bugs": "https://github.com/WXZ1998824abc/FXGuard/issues",
+  "homepage": "https://github.com/WXZ1998824abc/FXGuard#readme",
+  "description": "汇盾 · 出口订单汇率风险与套保规划",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node fxguard.mjs ui",
+    "mcp": "node fxguard.mjs mcp",
+    "test": "node --test tests/*.test.mjs",
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "ajv": "8.20.0",
+    "esbuild": "0.28.2",
+    "fflate": "0.8.4",
+    "yaml": "2.9.1"
+  }
+}

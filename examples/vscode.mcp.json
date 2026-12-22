@@ -1,0 +1,12 @@
+{
+  "servers": {
+    "fxguard": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "/replace/with/absolute/path/FXGuard/fxguard.mjs",
+        "mcp"
+      ]
+    }
+  }
+}
