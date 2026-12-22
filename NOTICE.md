@@ -1,6 +1,8 @@
 # 权利与数据来源
 
-本仓库未为项目原创部分授予开源许可。依赖库和外部数据分别受各自的授权条件约束。
+本仓库公开供下载、安装和运行。项目原创部分未授予开源许可。依赖库和外部数据分别受各自的授权条件约束。
+
+FXGuard is publicly available for download, installation and use. No open-source license is granted for the original project code. Bundled third-party software is subject to [its own licenses](vendor/NOTICES.txt). Historical rates were converted to JSON from the [ECB reference series](https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml). The ECB makes the source data available free of charge under [its terms](https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html). FXGuard calculates the cross rates, volatility and alerts independently. Sample orders and bank quotes are fictional.
 
 ## 运行依赖
 

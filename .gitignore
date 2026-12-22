@@ -30,3 +30,4 @@ Thumbs.db
 !examples/订单模板.xlsx
 !examples/模拟订单.xlsx
 *.zip
+*.tgz

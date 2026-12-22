@@ -1,11 +1,12 @@
 import {homedir} from 'node:os'
+import {readFileSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import {Ajv} from '../vendor/protocol.mjs'
 import {financeTools} from './finance.mjs'
 import {rateSchema,getRates} from './rates.mjs'
 import {portfolio,portfolioSchema,monitor,watchSchema} from './portfolio.mjs'
 export const dataDir=resolve(process.env.FXGUARD_HOME||join(homedir(),'.fxguard'))
-export const version='1.0.0'
+export const {version}=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'))
 const ajv=new Ajv({strict:false,ownProperties:true,allErrors:false,unicodeRegExp:true})
 export const schemaCheck=schema=>{
   const validate=ajv.compile(schema)

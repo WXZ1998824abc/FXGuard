@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 // Verify the installed launch commands via independent SDK handshakes, without a model or GUI.
-import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -8,11 +7,12 @@ import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual as same } from 'node:util'
 import { Client, StdioClientTransport } from '../vendor/client.mjs'
 import { parse } from '../vendor/yaml.mjs'
+import { clientAlias, codex } from './connect.mjs'
 
 const clients = ['codex', 'workbuddy', 'desktop', 'web']
-const requested = [...new Set(process.argv.slice(2))]
-if (requested.some(x => !clients.includes(x))) {
-  console.error('node scripts/verify-clients.mjs [codex|workbuddy|desktop|web ...]')
+const requested = [...new Set(process.argv.slice(2).map(clientAlias))]
+if (requested.some(x => !clients.includes(x)) && !(requested.length === 1 && requested[0] === 'self')) {
+  console.error('node scripts/verify-clients.mjs self | [codex|workbuddy|desktop|web|dsh-desktop|dsh-web ...]')
   process.exit(2)
 }
 const projectEntry = fileURLToPath(new URL('../fxguard.mjs', import.meta.url))
@@ -24,11 +24,9 @@ const readText = file => readFileSync(file, 'utf8').replace(/^\uFEFF/, '')
 const requireMatch = ok => { if (!ok) throw new Error('verification failed') }
 
 function installed(client) {
+  if (client === 'self') return { command: process.execPath, args: [projectEntry, 'mcp'] }
   if (client === 'codex') {
-    const p = spawnSync(process.platform === 'win32' ? 'codex.exe' : 'codex',
-      ['mcp', 'get', 'fxguard', '--json'], {
-        encoding: 'utf8', timeout, windowsHide: true, shell: false, maxBuffer: 2 * 1024 * 1024
-      })
+    const p = codex(['get', '--json', 'fxguard'])
     requireMatch(p.status === 0 && !p.error)
     const row = JSON.parse(p.stdout)
     requireMatch(row.name === 'fxguard' && row.enabled !== false && row.transport?.type === 'stdio')
@@ -108,5 +106,6 @@ async function verify(clientName) {
 const results = []
 for (const target of requested.length ? requested : clients) results.push(await verify(target))
 const ok = results.every(r => r.ok)
-console.log(JSON.stringify({ ok, method: 'registered-command + MCP SDK stdio', results }, null, 2))
+const method = requested[0] === 'self' ? 'local-command + MCP SDK stdio' : 'registered-command + MCP SDK stdio'
+console.log(JSON.stringify({ ok, method, results }, null, 2))
 if (!ok) process.exitCode = 1

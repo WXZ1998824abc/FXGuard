@@ -34,3 +34,14 @@ jobs:
         run: npm test
       - name: Check agent tool catalog
         run: node --input-type=module -e "import {catalog} from './src/tools.mjs'; import {readFileSync} from 'node:fs'; import assert from 'node:assert/strict'; assert.deepEqual(catalog, JSON.parse(readFileSync('docs/tools.json','utf8')))"
+      - name: Test the packaged command from outside the checkout
+        shell: pwsh
+        run: |
+          $prefix = Join-Path $env:RUNNER_TEMP 'FXGuard install'
+          $archive = npm pack --ignore-scripts --silent --pack-destination $env:RUNNER_TEMP
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Set-Location $env:RUNNER_TEMP
+          npm install --global --ignore-scripts --no-fund --no-audit --offline --prefix "$prefix" "./$archive"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $bin = if ($IsWindows) { 'fxguard.cmd' } else { 'bin/fxguard' }
+          & (Join-Path $prefix $bin) doctor

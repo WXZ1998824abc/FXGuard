@@ -1,6 +1,6 @@
 {
   "name": "fxguard-local",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "license": "UNLICENSED",
   "repository": {
@@ -11,6 +11,26 @@
   "homepage": "https://github.com/WXZ1998824abc/FXGuard#readme",
   "description": "汇盾 · 出口订单汇率风险与套保规划",
   "type": "module",
+  "bin": {
+    "fxguard": "fxguard.mjs"
+  },
+  "files": [
+    "fxguard.mjs",
+    "src/",
+    "vendor/",
+    "web/",
+    "scripts/",
+    "data/ecb-reference.json",
+    "examples/",
+    "docs/",
+    "tests/",
+    "*.cmd",
+    "README.en.md",
+    "CHANGELOG.md",
+    "NOTICE.md",
+    "SECURITY.md",
+    "CONTRIBUTING.md"
+  ],
   "engines": {
     "node": ">=22.13"
   },

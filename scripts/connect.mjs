@@ -2,9 +2,9 @@
 // Register the local stdio server. Never print raw client configuration or command output.
 import { spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { existsSync, lstatSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { delimiter, dirname, isAbsolute, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual as same } from 'node:util'
 
@@ -26,21 +26,8 @@ const dshServer = { id: dshId, name: '@deepseek-ai/dsh-mcp-client',
   config: { serverName: name, transport: 'stdio', ...spec } }
 const dshPatch = { insert: [dshServer] }
 const wbServer = { ...spec, env: {} }
-const usage = 'node scripts/connect.mjs [--check|--apply|--remove] [codex|workbuddy|desktop|web ...]'
-const argv = process.argv.slice(2)
-const flags = argv.filter(x => x.startsWith('-'))
-const action = flags[0] || '--check'
-const targets = [...new Set(argv.filter(x => !x.startsWith('-')))]
-if (['--help', '-h'].includes(action)) {
-  console.log(usage + '\n默认只检查。修改请显式指定客户端。desktop、web 指 DeepSeek Harness 配置。')
-  process.exit(0)
-}
-if (flags.length > 1 || !['--check', '--apply', '--remove'].includes(action) ||
-    targets.some(t => !Object.hasOwn(paths, t)) || (action !== '--check' && !targets.length)) {
-  console.error(usage)
-  process.exit(2)
-}
-if (!targets.length) targets.push(...Object.keys(paths))
+const usage = 'node scripts/connect.mjs [--check|--apply|--remove] [codex|workbuddy|desktop|web|dsh-desktop|dsh-web ...]'
+export const clientAlias = v => v === 'dsh-desktop' ? 'desktop' : v === 'dsh-web' ? 'web' : v
 
 class Notice extends Error {}
 function ensure(ok, message = '配置格式不受支持，已停止。') {
@@ -73,6 +60,12 @@ function protect(file, before) {
 
 function commit(file, before, after) {
   protect(file, before)
+  if (before === null) {
+    // Never replace a file created by the host since the initial inspection.
+    writeFileSync(file, after, { flag: 'wx', mode: 0o600, flush: true })
+    ensure(snapshot(file) === after, '新建配置校验失败，请检查客户端配置。')
+    return
+  }
   const tmp = file + '.fxguard-' + randomUUID() + '.tmp'
   writeFileSync(tmp, after, { flag: 'wx', mode: 0o600, flush: true })
   try {
@@ -88,6 +81,20 @@ function docFor(s, json = false) {
   const doc = parseDocument(s, { uniqueKeys: true, logLevel: 'silent', schema: json ? 'json' : 'core' })
   ensure(doc.errors.length === 0, '配置存在语法错误、重复键或多份文档，已停止。')
   return doc
+}
+
+function prepareWB(s) {
+  if (!s.trim()) return '{\n  "mcpServers": {}\n}\n'
+  const obj = JSON.parse(s)
+  ensure(isObject(obj))
+  if (Object.hasOwn(obj, 'mcpServers')) return s
+  const root = docFor(s, true).contents
+  ensure(root?.flow && s[root.range[0]] === '{')
+  const start = root.range[0] + 1
+  const part = eol(s) + '  "mcpServers": {}' + (root.items.length ? ',' : '')
+  const next = s.slice(0, start) + part + s.slice(start)
+  ensure(same(JSON.parse(next), { ...obj, mcpServers: {} }))
+  return next
 }
 
 function readWB(s) {
@@ -180,10 +187,22 @@ function patchDSH(s, state, add) {
   return next
 }
 
-function codex(args) {
-  return spawnSync(process.platform === 'win32' ? 'codex.exe' : 'codex', ['mcp', ...args], {
+export function codex(args) {
+  const options = {
     shell: false, windowsHide: true, encoding: 'utf8', timeout: 20000, maxBuffer: 4 * 1024 * 1024
-  })
+  }
+  const win = process.platform === 'win32'
+  const result = spawnSync(win ? 'codex.exe' : 'codex', ['mcp', ...args], options)
+  if (!win || result.error?.code !== 'ENOENT') return result
+  // Windows npm may expose only a .cmd shim. Never invoke a shell or parse the shim.
+  for (const item of (process.env.PATH || '').split(delimiter)) {
+    const dir = item.replace(/^"(.*)"$/, '$1')
+    if (!isAbsolute(dir) || !existsSync(join(dir, 'codex.cmd'))) continue
+    const cli = join(dir, 'node_modules', '@openai', 'codex', 'bin', 'codex.js')
+    if (existsSync(cli)) return spawnSync(process.execPath, [cli, 'mcp', ...args], options)
+    break
+  }
+  return result
 }
 
 function codexPresent() {
@@ -204,17 +223,21 @@ function codexPresent() {
   return true
 }
 
-function run(target) {
+function run(target, action) {
   const file = paths[target]
   const before = snapshot(file)
   const isCodex = target === 'codex'
   const isWB = target === 'workbuddy'
-  if (!isCodex && before === null) {
-    ensure(action === '--check', '未发现现有配置，不新建客户端档案。')
-    return '未发现现有配置'
+  // A missing user config cannot contain a registration managed by this script.
+  // Avoid initializing a fresh Codex user directory during inspection or removal.
+  if (before === null && isCodex && action !== '--apply') return '未发现 Codex 用户配置'
+  if (before === null && !isCodex && !lstatSync(dirname(file), { throwIfNoEntry: false })?.isDirectory()) {
+    ensure(action !== '--apply', '未发现客户端档案，请先启动客户端并初始化所选配置。')
+    return '未发现客户端档案'
   }
   const bom = before?.startsWith('\ufeff') ? '\ufeff' : ''
-  const s = before?.slice(bom.length)
+  const raw = before?.slice(bom.length)
+  const s = isWB ? prepareWB(raw ?? '') : raw ?? '[]'
   const read = isWB ? readWB : readDSH
   const state = isCodex ? { present: codexPresent() } : read(s)
   const add = action === '--apply'
@@ -239,12 +262,32 @@ function run(target) {
   return add ? '已注册，请重启客户端或新建会话' : '已移除，请重启客户端或新建会话'
 }
 
-for (const target of targets) {
-  try {
-    console.log(target + '  ' + run(target))
-  } catch (err) {
-    const message = err instanceof Notice ? err.message : '无法安全读写或解析配置，请检查文件及权限。'
-    console.error(target + '  ' + message)
-    process.exitCode = 1
+export function connect(argv) {
+  const flags = argv.filter(x => x.startsWith('-'))
+  const action = flags[0] || '--check'
+  const targets = [...new Set(argv.filter(x => !x.startsWith('-')).map(clientAlias))]
+  if (['--help', '-h'].includes(action)) {
+    console.log(usage + '\n默认只检查。修改请显式指定客户端。desktop、web 指 DeepSeek Harness 配置。')
+    return
   }
+  if (flags.length > 1 || !['--check', '--apply', '--remove'].includes(action) ||
+      targets.some(t => !Object.hasOwn(paths, t)) || (action !== '--check' && !targets.length)) {
+    console.error(usage)
+    process.exitCode = 2
+    return
+  }
+  if (!targets.length) targets.push(...Object.keys(paths))
+  for (const target of targets) {
+    try {
+      console.log(target + '  ' + run(target, action))
+    } catch (err) {
+      const message = err instanceof Notice ? err.message : '无法安全读写或解析配置，请检查文件及权限。'
+      console.error(target + '  ' + message)
+      process.exitCode = 1
+    }
+  }
+}
+
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  connect(process.argv.slice(2))
 }
