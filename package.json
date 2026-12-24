@@ -5,10 +5,10 @@
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/WXZ1998824abc/FXGuard.git"
+    "url": "git+https://github.com/AGIShare/FXGuard.git"
   },
-  "bugs": "https://github.com/WXZ1998824abc/FXGuard/issues",
-  "homepage": "https://github.com/WXZ1998824abc/FXGuard#readme",
+  "bugs": "https://github.com/AGIShare/FXGuard/issues",
+  "homepage": "https://github.com/AGIShare/FXGuard#readme",
   "description": "汇盾 · 出口订单汇率风险与套保规划",
   "type": "module",
   "bin": {

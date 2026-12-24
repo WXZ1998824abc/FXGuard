@@ -17,7 +17,7 @@
 ### 方式 A　从 GitHub 直接安装命令
 
 ```sh
-npm install -g --ignore-scripts https://github.com/WXZ1998824abc/FXGuard/releases/download/v1.1.0/fxguard-local-1.1.0.tgz
+npm install -g --ignore-scripts https://github.com/AGIShare/FXGuard/releases/download/v1.1.0/fxguard-local-1.1.0.tgz
 fxguard --version
 fxguard doctor
 ```
@@ -26,11 +26,11 @@ fxguard doctor
 
 ### 方式 B　下载 ZIP 或离线安装
 
-1. 下载 [FXGuard-1.1.0.zip](https://github.com/WXZ1998824abc/FXGuard/releases/download/v1.1.0/FXGuard-1.1.0.zip) 和 [SHA256SUMS.txt](https://github.com/WXZ1998824abc/FXGuard/releases/download/v1.1.0/SHA256SUMS.txt)。请选同名发行附件。GitHub 另行生成的 Source code 压缩包有不同的校验值。
+1. 下载 [FXGuard-1.1.0.zip](https://github.com/AGIShare/FXGuard/releases/download/v1.1.0/FXGuard-1.1.0.zip) 和 [SHA256SUMS.txt](https://github.com/AGIShare/FXGuard/releases/download/v1.1.0/SHA256SUMS.txt)。请选同名发行附件。GitHub 另行生成的 Source code 压缩包有不同的校验值。
 2. 在下载目录校验。Windows PowerShell 用 `Get-FileHash .\FXGuard-1.1.0.zip -Algorithm SHA256`，macOS 用 `shasum -a 256 FXGuard-1.1.0.zip`，Linux 用 `sha256sum FXGuard-1.1.0.zip`。对照清单中的同名行，忽略字母大小写，不一致时停止。
 3. 完整解压至可长期保留的目录，例如 `D:\Apps\FXGuard` 或 `~/Apps/FXGuard`。进入含 `fxguard.mjs` 的目录并运行 `node fxguard.mjs doctor`。Node.js 安装好以后，无需再运行 `npm install`。
 4. **本页其余命令的开头都把 `fxguard` 换成 `node fxguard.mjs`**。例如 `node fxguard.mjs install workbuddy` 和 `node fxguard.mjs verify workbuddy`。Windows 用户也可双击 **接入智能体.cmd**，按 1、2、3、4 分别选择 Codex、WorkBuddy、Harness 桌面或 Web，Q 退出。**检查智能体接入.cmd** 只验证选定的客户端。
-5. 需要离线使用全局命令时，也可下载并核对 [TGZ 安装包](https://github.com/WXZ1998824abc/FXGuard/releases/download/v1.1.0/fxguard-local-1.1.0.tgz)，在该文件所在目录执行 `npm install -g --offline --ignore-scripts --no-audit ./fxguard-local-1.1.0.tgz`，然后按方式 A 自检。
+5. 需要离线使用全局命令时，也可下载并核对 [TGZ 安装包](https://github.com/AGIShare/FXGuard/releases/download/v1.1.0/fxguard-local-1.1.0.tgz)，在该文件所在目录执行 `npm install -g --offline --ignore-scripts --no-audit ./fxguard-local-1.1.0.tgz`，然后按方式 A 自检。
 
 ## 2. 选择你的客户端
 

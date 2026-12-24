@@ -1,6 +1,6 @@
 # 汇盾 FXGuard
 
-**简体中文** · [English](README.en.md)　|　[安装教程](docs/INSTALL.zh-CN.md) · [使用手册](docs/USAGE.zh-CN.md) · [下载 ZIP](https://github.com/WXZ1998824abc/FXGuard/releases/download/v1.1.0/FXGuard-1.1.0.zip) · [版本与校验值](https://github.com/WXZ1998824abc/FXGuard/releases/tag/v1.1.0)
+**简体中文** · [English](README.en.md)　|　[安装教程](docs/INSTALL.zh-CN.md) · [使用手册](docs/USAGE.zh-CN.md) · [下载 ZIP](https://github.com/AGIShare/FXGuard/releases/download/v1.1.0/FXGuard-1.1.0.zip) · [版本与校验值](https://github.com/AGIShare/FXGuard/releases/tag/v1.1.0)
 
 给出口企业财务和外贸团队用的本地外汇风险工具。导入收付款计划，查看人民币结算敞口，比较远期、掉期展期和买入期权的现金流。可使用中文工作台，也可让智能体通过 **9 个 MCP 工具**完成测算。
 
@@ -15,7 +15,7 @@
 先安装 [Node.js](https://nodejs.org/en/download) 22.13 或更新版本。打开系统终端，执行下面两行。下载来自公开的 GitHub Release，无需 GitHub 登录、克隆仓库或配置 FXGuard API 密钥。
 
 ```sh
-npm install -g --ignore-scripts https://github.com/WXZ1998824abc/FXGuard/releases/download/v1.1.0/fxguard-local-1.1.0.tgz
+npm install -g --ignore-scripts https://github.com/AGIShare/FXGuard/releases/download/v1.1.0/fxguard-local-1.1.0.tgz
 fxguard doctor
 ```
 
@@ -44,7 +44,7 @@ WorkBuddy 首次使用可能要求在「MCP 服务管理 → 我的 MCP → fxgu
 
 ## 不用智能体也能使用
 
-运行 `fxguard ui --open`。或将 [ZIP](https://github.com/WXZ1998824abc/FXGuard/releases/download/v1.1.0/FXGuard-1.1.0.zip) 解压到固定目录，在其中运行 `node fxguard.mjs ui --open`。Windows 也可双击 **打开汇盾.cmd**。选择「查看示例 → 订单台账 → EX-1028 → 测算」试用，再用[空白模板](examples/订单模板.xlsx)导入自己的订单。[表格说明](docs/表格导入.md) · [模拟订单](examples/模拟订单.xlsx)
+运行 `fxguard ui --open`。或将 [ZIP](https://github.com/AGIShare/FXGuard/releases/download/v1.1.0/FXGuard-1.1.0.zip) 解压到固定目录，在其中运行 `node fxguard.mjs ui --open`。Windows 也可双击 **打开汇盾.cmd**。选择「查看示例 → 订单台账 → EX-1028 → 测算」试用，再用[空白模板](examples/订单模板.xlsx)导入自己的订单。[表格说明](docs/表格导入.md) · [模拟订单](examples/模拟订单.xlsx)
 
 | 业务问题 | 工具 |
 | --- | --- |

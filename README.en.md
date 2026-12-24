@@ -1,6 +1,6 @@
 # FXGuard · 汇盾
 
-[简体中文](README.md) · **English**　|　[Installation](docs/INSTALL.en.md) · [User guide](docs/USAGE.en.md) · [Download ZIP](https://github.com/WXZ1998824abc/FXGuard/releases/download/v1.1.0/FXGuard-1.1.0.zip) · [Release and checksums](https://github.com/WXZ1998824abc/FXGuard/releases/tag/v1.1.0)
+[简体中文](README.md) · **English**　|　[Installation](docs/INSTALL.en.md) · [User guide](docs/USAGE.en.md) · [Download ZIP](https://github.com/AGIShare/FXGuard/releases/download/v1.1.0/FXGuard-1.1.0.zip) · [Release and checksums](https://github.com/AGIShare/FXGuard/releases/tag/v1.1.0)
 
 FXGuard helps exporters estimate how exchange rates affect CNY receipts and profit. Import cash flows, measure open exposure, and compare forwards, FX swap rollovers and purchased options. Use the Chinese-language dashboard or connect an agent to **nine local MCP tools**. Tool names and JSON keys are in English. Some messages and labels are in Chinese.
 
@@ -15,7 +15,7 @@ FXGuard helps exporters estimate how exchange rates affect CNY receipts and prof
 Install [Node.js](https://nodejs.org/en/download) 22.13 or newer. Run the following in a terminal. The package comes directly from the public GitHub release. No GitHub sign-in, source checkout or FXGuard API key is required.
 
 ```sh
-npm install -g --ignore-scripts https://github.com/WXZ1998824abc/FXGuard/releases/download/v1.1.0/fxguard-local-1.1.0.tgz
+npm install -g --ignore-scripts https://github.com/AGIShare/FXGuard/releases/download/v1.1.0/fxguard-local-1.1.0.tgz
 fxguard doctor
 ```
 
@@ -44,7 +44,7 @@ Expected net exposure is **USD 800,000**. At 6.40, unhedged proceeds of CNY 5.12
 
 ## Use the dashboard or CLI
 
-Run `fxguard ui --open`. Alternatively, extract the [ZIP](https://github.com/WXZ1998824abc/FXGuard/releases/download/v1.1.0/FXGuard-1.1.0.zip) into a permanent directory and run `node fxguard.mjs ui --open` there. On Windows you can double-click **打开汇盾.cmd**. Follow **查看示例** (demo) → **订单台账** (orders) → **EX-1028** → **测算** (calculate). Try the [sample workbook](examples/模拟订单.xlsx) or start with a [blank template](examples/订单模板.xlsx).
+Run `fxguard ui --open`. Alternatively, extract the [ZIP](https://github.com/AGIShare/FXGuard/releases/download/v1.1.0/FXGuard-1.1.0.zip) into a permanent directory and run `node fxguard.mjs ui --open` there. On Windows you can double-click **打开汇盾.cmd**. Follow **查看示例** (demo) → **订单台账** (orders) → **EX-1028** → **测算** (calculate). Try the [sample workbook](examples/模拟订单.xlsx) or start with a [blank template](examples/订单模板.xlsx).
 
 | Question | Tools |
 | --- | --- |

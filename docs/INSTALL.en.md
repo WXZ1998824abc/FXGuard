@@ -17,7 +17,7 @@ Install the program on the machine running the agent, then register the local MC
 ### Option A. Install the command from GitHub
 
 ```sh
-npm install -g --ignore-scripts https://github.com/WXZ1998824abc/FXGuard/releases/download/v1.1.0/fxguard-local-1.1.0.tgz
+npm install -g --ignore-scripts https://github.com/AGIShare/FXGuard/releases/download/v1.1.0/fxguard-local-1.1.0.tgz
 fxguard --version
 fxguard doctor
 ```
@@ -26,11 +26,11 @@ Expected version is `1.1.0`. Check for `"ok": true`, `"tools": 9` and `"calls": 
 
 ### Option B. Use a ZIP or install offline
 
-1. Download [FXGuard-1.1.0.zip](https://github.com/WXZ1998824abc/FXGuard/releases/download/v1.1.0/FXGuard-1.1.0.zip) and [SHA256SUMS.txt](https://github.com/WXZ1998824abc/FXGuard/releases/download/v1.1.0/SHA256SUMS.txt). Select the named release asset. GitHub’s automatically generated source archives have different hashes.
+1. Download [FXGuard-1.1.0.zip](https://github.com/AGIShare/FXGuard/releases/download/v1.1.0/FXGuard-1.1.0.zip) and [SHA256SUMS.txt](https://github.com/AGIShare/FXGuard/releases/download/v1.1.0/SHA256SUMS.txt). Select the named release asset. GitHub’s automatically generated source archives have different hashes.
 2. In your download folder, run `Get-FileHash .\FXGuard-1.1.0.zip -Algorithm SHA256` in PowerShell, `shasum -a 256 FXGuard-1.1.0.zip` on macOS or `sha256sum FXGuard-1.1.0.zip` on Linux. Compare the result with the same filename in the checksum file, ignoring letter case. Stop if they differ.
 3. Extract the entire archive to a permanent location such as `D:\Apps\FXGuard` or `~/Apps/FXGuard`. In the directory containing `fxguard.mjs` run `node fxguard.mjs doctor`. With Node installed, there is no dependency setup.
 4. **Replace the leading `fxguard` in all subsequent commands with `node fxguard.mjs`**. For example, run `node fxguard.mjs install workbuddy` and `node fxguard.mjs verify workbuddy`. On Windows, you can double-click **接入智能体.cmd** to register and verify one client. Choose 1 for Codex, 2 for WorkBuddy, 3 for Harness Desktop, 4 for Harness Web or Q to exit. **检查智能体接入.cmd** performs verification only.
-5. For the global command on an offline machine, download and check the [TGZ archive](https://github.com/WXZ1998824abc/FXGuard/releases/download/v1.1.0/fxguard-local-1.1.0.tgz) instead. In the same folder, run `npm install -g --offline --ignore-scripts --no-audit ./fxguard-local-1.1.0.tgz` and run the self-test from option A.
+5. For the global command on an offline machine, download and check the [TGZ archive](https://github.com/AGIShare/FXGuard/releases/download/v1.1.0/fxguard-local-1.1.0.tgz) instead. In the same folder, run `npm install -g --offline --ignore-scripts --no-audit ./fxguard-local-1.1.0.tgz` and run the self-test from option A.
 
 ## 2. Register a client
 
